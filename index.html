@@ -101,7 +101,13 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
     <small>Pas besoin de mail : c'est anonyme, ne mets ni ton nom ni ton contact. Les mails et numéros sont masqués, ton retour est gardé 12 mois au plus.</small>
   </form>
   <script>
-  fetch('https://catalogue.xlndrlab.online/avis/jeton').then(function (r) { return r.json(); }).then(function (d) { document.getElementById('r-j').value = d.j; }).catch(function () {});
+  (function () {
+    var quand = 0; // le jeton n'est demandé que si on commence un retour (pas d'appel au chargement), et renouvelé après 1 h
+    document.getElementById('f-retour').addEventListener('focusin', function () {
+      if (Date.now() - quand < 3600000) return; quand = Date.now();
+      fetch('https://catalogue.xlndrlab.online/avis/jeton').then(function (r) { return r.json(); }).then(function (d) { document.getElementById('r-j').value = d.j; }).catch(function () { quand = 0; });
+    });
+  })();
   </script>
 
   <p class="soon">D'autres apps arrivent. Suis @xlndrlab pour les voir passer.</p>
