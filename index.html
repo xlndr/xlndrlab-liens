@@ -75,9 +75,9 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
   </a>
 
   <h2 id="retour">Faire un retour</h2>
-  <form class="retour" id="f-retour">
+  <form class="retour" id="f-retour" method="post" action="https://catalogue.xlndrlab.online/avis">
     <label>Sur quelle app ?
-      <select id="r-app">
+      <select name="app">
         <option value="gourde-pixel">Gourde pixel</option>
         <option value="party-quest">Party Quest</option>
         <option value="bestiole-focus">Bestiole focus</option>
@@ -87,26 +87,18 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
       </select>
     </label>
     <label>C'est plutôt…
-      <select id="r-type">
+      <select name="type">
         <option value="bug">Ça bug</option>
         <option value="gene">Ça me gêne</option>
         <option value="idee">J'ai une idée</option>
         <option value="adore">J'adore</option>
       </select>
     </label>
-    <label>Ton retour<textarea id="r-texte" rows="4" maxlength="1500" placeholder="Raconte-nous…"></textarea></label>
-    <button type="submit">✉ Préparer le mail</button>
-    <small>Ça ouvre ton appli mail avec le message prêt : tu n'as plus qu'à l'envoyer. Rien ne part sans toi.</small>
+    <label>Ton retour<textarea name="texte" rows="4" minlength="2" maxlength="500" required placeholder="Raconte-nous…"></textarea></label>
+    <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label></div>
+    <button type="submit">Envoyer mon retour</button>
+    <small>Pas besoin de mail : c'est anonyme, ne mets ni ton nom ni ton contact. Les mails et numéros sont masqués, ton retour est gardé 12 mois au plus.</small>
   </form>
-  <script>
-  document.getElementById('f-retour').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var app = document.getElementById('r-app'), type = document.getElementById('r-type');
-    var nom = app.options[app.selectedIndex].text;
-    var corps = 'app: ' + app.value + '\ntype: ' + type.value + '\n\n' + document.getElementById('r-texte').value.slice(0, 1500) + '\n\n(Retour sur ' + nom + ', envoyé depuis liens.xlndrlab.online)';
-    location.href = 'mailto:support@xlndrlab.online?subject=' + encodeURIComponent('[xlndr-retour] ' + app.value) + '&body=' + encodeURIComponent(corps);
-  });
-  </script>
 
   <p class="soon">D'autres apps arrivent. Suis @xlndrlab pour les voir passer.</p>
   <footer>xlndr lab · aucun pisteur, aucun cookie</footer>
