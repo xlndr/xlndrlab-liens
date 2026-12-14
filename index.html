@@ -20,6 +20,11 @@ h1{font-family:'Press Start 2P',monospace;font-size:22px;color:var(--yellow);tex
 a.app{display:flex;align-items:center;gap:14px;text-decoration:none;color:#14203f;background:var(--cream);border:3px solid #000;box-shadow:0 5px 0 #000;padding:12px;margin:0 0 18px}
 a.app:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
 a.app:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+form.retour{background:var(--cream);color:#14203f;border:3px solid #000;box-shadow:0 5px 0 #000;padding:14px;margin:0 0 18px;display:grid;gap:10px;font-size:15px}
+form.retour label{display:grid;gap:4px;font-weight:700}
+form.retour select,form.retour textarea{font:16px inherit;font-family:inherit;padding:8px;border:3px solid #000;background:#fff;color:#14203f;width:100%;box-sizing:border-box}
+form.retour button{font-family:'Press Start 2P',monospace;font-size:11px;padding:12px;min-height:44px;background:var(--yellow);border:3px solid #000;box-shadow:0 4px 0 #000;cursor:pointer}
+form.retour small{font-size:13px}
 a.app img{width:64px;height:64px;image-rendering:pixelated;border:3px solid #000;flex:none}
 a.app b{font-family:'Press Start 2P',monospace;font-size:13px;display:block;margin-bottom:6px}
 a.app span{font-size:16px;line-height:1.3;display:block}
@@ -50,22 +55,58 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
     <div><b>BESTIOLE FOCUS</b><span>Lâche ton téléphone, ta bestiole pousse.</span></div><i>›</i>
   </a>
 
-  <h2>En bêta sur invitation</h2>
-
-  <a class="app beta" href="https://catalogue.xlndrlab.online/demande?app=proutcast">
-    <img src="img/proutcast.png" alt="" width="64" height="64">
-    <div><b>PROUTCAST</b><span>Ta journée en prouts, entre potes.</span><em>Demander une invitation</em></div><i>›</i>
-  </a>
-
-  <a class="app beta" href="https://catalogue.xlndrlab.online/demande?app=courses">
+  <a class="app" href="https://courses.149-202-62-189.sslip.io/">
     <img src="img/courses.png" alt="" width="64" height="64">
-    <div><b>COURSES À DEUX</b><span>Une seule liste de courses pour deux, en direct.</span><em>Demander une invitation</em></div><i>›</i>
+    <div><b>COURSES À DEUX</b><span>Une seule liste de courses pour deux, en direct.</span></div><i>›</i>
   </a>
 
-  <a class="app beta" href="https://catalogue.xlndrlab.online/demande?app=potachaz">
-    <img src="img/potachaz.png" alt="" width="64" height="64">
-    <div><b>POTACHAZ</b><span>Le planificateur de potager : plan, semis et rappels.</span><em>Demander une invitation</em></div><i>›</i>
+  <h2>En bêta sur invitation</h2>
+  <p class="tag" style="font-size:15px;margin-top:-6px">Un appui ouvre un mail déjà écrit : envoie-le, on te répond avec ton lien d'accès.</p>
+
+  <a class="app beta" href="mailto:contact@xlndrlab.online?subject=%5Bxlndr-demande%5D%20proutcast&amp;body=app%3A%20proutcast%0A%0ABonjour%20xlndr%20lab%2C%0AJe%20voudrais%20tester%20Proutcast.%0AMon%20pr%C3%A9nom%20ou%20surnom%20%3A%20%0AJ%27ai%20vu%20l%27app%20sur%20%3A%20TikTok%20/%20Instagram%20/%20ailleurs%0A%0A%28Cette%20adresse%20sert%20seulement%20%C3%A0%20m%27envoyer%20mon%20lien%20d%27acc%C3%A8s.%29">
+    <img src="img/proutcast.png" alt="" width="64" height="64">
+    <div><b>PROUTCAST</b><span>Ta journée en prouts, entre potes.</span><em>✉ Demander un lien</em></div><i>›</i>
   </a>
+
+
+  <a class="app beta" href="mailto:contact@xlndrlab.online?subject=%5Bxlndr-demande%5D%20potachaz&amp;body=app%3A%20potachaz%0A%0ABonjour%20xlndr%20lab%2C%0AJe%20voudrais%20tester%20Potachaz.%0AMon%20pr%C3%A9nom%20ou%20surnom%20%3A%20%0AJ%27ai%20vu%20l%27app%20sur%20%3A%20TikTok%20/%20Instagram%20/%20ailleurs%0A%0A%28Cette%20adresse%20sert%20seulement%20%C3%A0%20m%27envoyer%20mon%20lien%20d%27acc%C3%A8s.%29">
+    <img src="img/potachaz.png" alt="" width="64" height="64">
+    <div><b>POTACHAZ</b><span>Le planificateur de potager : plan, semis et rappels.</span><em>✉ Demander un lien</em></div><i>›</i>
+  </a>
+
+  <h2 id="retour">Faire un retour</h2>
+  <form class="retour" id="f-retour">
+    <label>Sur quelle app ?
+      <select id="r-app">
+        <option value="gourde-pixel">Gourde pixel</option>
+        <option value="party-quest">Party Quest</option>
+        <option value="bestiole-focus">Bestiole focus</option>
+        <option value="courses">Courses à deux</option>
+        <option value="proutcast">Proutcast</option>
+        <option value="potachaz">Potachaz</option>
+      </select>
+    </label>
+    <label>C'est plutôt…
+      <select id="r-type">
+        <option value="bug">Ça bug</option>
+        <option value="gene">Ça me gêne</option>
+        <option value="idee">J'ai une idée</option>
+        <option value="adore">J'adore</option>
+      </select>
+    </label>
+    <label>Ton retour<textarea id="r-texte" rows="4" maxlength="1500" placeholder="Raconte-nous…"></textarea></label>
+    <button type="submit">✉ Préparer le mail</button>
+    <small>Ça ouvre ton appli mail avec le message prêt : tu n'as plus qu'à l'envoyer. Rien ne part sans toi.</small>
+  </form>
+  <script>
+  document.getElementById('f-retour').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var app = document.getElementById('r-app'), type = document.getElementById('r-type');
+    var nom = app.options[app.selectedIndex].text;
+    var corps = 'app: ' + app.value + '\ntype: ' + type.value + '\n\n' + document.getElementById('r-texte').value.slice(0, 1500) + '\n\n(Retour sur ' + nom + ', envoyé depuis liens.xlndrlab.online)';
+    location.href = 'mailto:support@xlndrlab.online?subject=' + encodeURIComponent('[xlndr-retour] ' + app.value) + '&body=' + encodeURIComponent(corps);
+  });
+  </script>
 
   <p class="soon">D'autres apps arrivent. Suis @xlndrlab pour les voir passer.</p>
   <footer>xlndr lab · aucun pisteur, aucun cookie</footer>
