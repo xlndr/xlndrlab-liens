@@ -1,0 +1,14 @@
+/* Thème de base de la page liens (identité xlndr lab). */
+:root[data-xk-theme="liens"] {
+  --xk-fond: #14203f;
+  --xk-fond-2: #2a4a8a;
+  --xk-encre: #14203f;
+  --xk-texte: #f4fbff;
+  --xk-papier: #f4fbff;
+  --xk-accent: #ffd34e;
+  --xk-accent-2: #ff6fa5;
+  --xk-accent-3: #bfe9ff;
+  --xk-accent-4: #8ea3c7;
+  --xk-succes: #6fdc9a;
+  --xk-alerte: #ff9a3c;
+}
