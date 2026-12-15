@@ -56,7 +56,15 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
   addEventListener('DOMContentLoaded', function () {
     var b = document.getElementById('b-compte');
     if (!window.XlndrCompte) return;
-    function maj(e) { b.textContent = e.connecte ? '👤 ' + (e.pseudo || e.email) : '👤 Se connecter'; }
+    // Connecté·e : les liens vers les apps emmènent la connexion (l'app passe par le Passe et revient connectée, sans code).
+    var apps = ['party-quest', 'gourde-pixel', 'bestiole-focus'].map(function (a) { return 'https://' + a + '.xlndrlab.online/'; });
+    function maj(e) {
+      b.textContent = e.connecte ? '👤 ' + (e.pseudo || e.email) : '👤 Se connecter';
+      Array.prototype.forEach.call(document.querySelectorAll('a.app'), function (l) {
+        var base = l.href.replace(/\?passe=1$/, '');
+        if (apps.indexOf(base) >= 0) l.href = e.connecte ? base + '?passe=1' : base;
+      });
+    }
     b.onclick = function () { if (XlndrCompte.etat().connecte) XlndrCompte.ouvrir(); else XlndrCompte.passe(); };
     XlndrCompte.init({ app: 'liens', nom: 'la page xlndr lab', accent: '#ffd34e', legal: 'https://compte.xlndrlab.online/passe/legal.html', onChange: maj });
     b.hidden = false;
