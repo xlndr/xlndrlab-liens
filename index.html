@@ -10,6 +10,8 @@
 <!-- Kit commun xlndr lab : thème liens par défaut, Noël s'allume seul du 1er au 26/12 (guirlande + neige). Rien n'est envoyé. -->
 <script src="kit/modules/saison.js"></script>
 <script src="kit/xlndr-kit.js" data-app="liens" data-theme="liens"></script>
+<!-- Compte xlndr lab (facultatif) : « Se connecter » passe par le Passe xlndr sur compte.xlndrlab.online. -->
+<script src="xlndr-compte.js" defer></script>
 <style>
 @font-face{font-family:'Press Start 2P';src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Pixelify Sans';src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2');font-display:swap}
@@ -35,7 +37,8 @@ a.app span{font-size:16px;line-height:1.3;display:block}
 a.app i{font-style:normal;margin-left:auto;font-family:'Press Start 2P',monospace;font-size:16px}
 h2{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--sky);text-align:center;margin:30px 0 16px;line-height:1.5}
 a.app em{display:inline-block;margin-top:8px;font-style:normal;font-size:14px;background:var(--yellow);border:2px solid #000;padding:2px 8px}
-button.theme{display:block;margin:-14px auto 24px;font-family:'Pixelify Sans',monospace;font-size:15px;min-height:44px;padding:8px 14px;background:transparent;color:var(--sky);border:2px solid var(--sky);cursor:pointer}
+.haut{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:-14px 0 24px}
+button.theme{display:block;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Pixelify Sans',monospace;font-size:15px;min-height:44px;padding:8px 14px;background:transparent;color:var(--sky);border:2px solid var(--sky);cursor:pointer}
 .soon{text-align:center;color:var(--grey);font-size:15px;margin-top:26px;line-height:1.5}
 footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
 </style>
@@ -44,7 +47,21 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
 <main>
   <h1>XLNDR LAB</h1>
   <p class="tag">Des mini-apps en pixel art.<br>Gratuites et sans pub.</p>
-  <button type="button" class="theme" onclick="window.XK&&XK.ouvrirSelecteur()">🎨 Thème</button>
+  <div class="haut">
+    <button type="button" class="theme" id="b-compte" hidden>👤 Se connecter</button>
+    <button type="button" class="theme" onclick="window.XK&&XK.ouvrirSelecteur()">🎨 Thème</button>
+  </div>
+  <script>
+  // Se connecter une fois ici (Passe xlndr), puis « Se connecter avec le Passe xlndr » dans chaque app, sans nouveau code.
+  addEventListener('DOMContentLoaded', function () {
+    var b = document.getElementById('b-compte');
+    if (!window.XlndrCompte) return;
+    function maj(e) { b.textContent = e.connecte ? '👤 ' + (e.pseudo || e.email) : '👤 Se connecter'; }
+    b.onclick = function () { if (XlndrCompte.etat().connecte) XlndrCompte.ouvrir(); else XlndrCompte.passe(); };
+    XlndrCompte.init({ app: 'liens', nom: 'la page xlndr lab', accent: '#ffd34e', legal: 'https://compte.xlndrlab.online/passe/legal.html', onChange: maj });
+    b.hidden = false;
+  });
+  </script>
 
   <a class="app" href="https://gourde-pixel.xlndrlab.online/">
     <img src="img/gourde-pixel.png" alt="" width="64" height="64">
