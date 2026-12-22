@@ -134,6 +134,7 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
     <div><b>BOUTON INTERDIT</b><span>Un gros bouton rouge. Interdit d'appuyer. Bonne chance.</span></div><i>›</i>
   </a>
 
+  <p class="soon" id="vide" role="status" hidden>Rien ici avec ces deux filtres. Essaie « Toutes ».</p>
   <div id="beta">
   <h2>En bêta sur invitation</h2>
   <p class="tag" style="font-size:15px;margin-top:-6px">Un appui ouvre un mail déjà écrit : envoie-le, on te répond avec ton lien d'accès.</p>
@@ -186,7 +187,7 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
   // Filtres catégorie + utilité (cumulables) : sans bibliothèque, rien n'est envoyé ni mémorisé. Sans JS, tout reste visible.
   (function () {
     var barres = [['filtres', 'data-cat'], ['utiles', 'data-util']].map(function (x) { return { el: document.getElementById(x[0]), at: x[1], v: '' }; });
-    var apps = document.querySelectorAll('a.app'), beta = document.getElementById('beta');
+    var apps = document.querySelectorAll('a.app'), beta = document.getElementById('beta'), vide = document.getElementById('vide');
     function ok(a, b) { return !b.v || (' ' + a.getAttribute(b.at) + ' ').indexOf(' ' + b.v + ' ') >= 0; }
     barres.forEach(function (b) {
       b.el.hidden = false;
@@ -196,6 +197,7 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
         Array.prototype.forEach.call(b.el.children, function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
         Array.prototype.forEach.call(apps, function (a) { a.hidden = !barres.every(function (c) { return ok(a, c); }); });
         beta.hidden = !beta.querySelector('a.app:not([hidden])');
+        vide.hidden = !!document.querySelector('a.app:not([hidden])');
       });
     });
   })();
