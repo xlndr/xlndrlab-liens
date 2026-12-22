@@ -78,7 +78,44 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
     if (!window.XlndrCompte) return;
     // Connecté·e : les liens vers les apps emmènent la connexion (l'app passe par le Passe et revient connectée, sans code).
     var apps = ['party-quest', 'gourde-pixel', 'bestiole-focus'].map(function (a) { return 'https://' + a + '.xlndrlab.online/'; });
+    // Apps réservées : affichées seulement si le serveur du compte dit que ce compte est invité.
+    var zone = document.getElementById('beta'), choix = null, qui = null;
+    function vider() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-proche]'), function (x) { x.remove(); });
+      if (window.xlFiltrer) xlFiltrer();
+    }
+    function carte(a) {
+      var l = document.createElement('a'), img = document.createElement('img'), d = document.createElement('div');
+      var nom = document.createElement('b'), texte = document.createElement('span'), fleche = document.createElement('i');
+      l.className = 'app'; l.href = a.url; l.setAttribute('data-proche', ''); l.setAttribute('data-util', a.util); l.setAttribute('data-cat', a.cat);
+      img.src = 'img/' + encodeURIComponent(a.slug) + '.png'; img.alt = ''; img.width = 64; img.height = 64;
+      nom.textContent = a.nom; texte.textContent = a.texte; fleche.textContent = '›';
+      d.appendChild(nom); d.appendChild(texte); l.appendChild(img); l.appendChild(d); l.appendChild(fleche); zone.appendChild(l);
+      // La même app devient une pastille du formulaire de retour.
+      var o = document.createElement('label'), radio = document.createElement('input'), pastille = document.createElement('span'), icone = img.cloneNode();
+      o.setAttribute('data-proche', ''); radio.type = 'radio'; radio.name = 'app'; radio.value = a.slug; radio.required = true;
+      icone.width = 32; icone.height = 32;
+      pastille.appendChild(icone); pastille.appendChild(document.createTextNode(a.nom.charAt(0) + a.nom.slice(1).toLowerCase()));
+      o.appendChild(radio); o.appendChild(pastille); choix.appendChild(o);
+    }
+    function proches(e) {
+      choix = document.getElementById('r-apps'); // le formulaire est plus bas dans la page
+      var moi = e.connecte ? e.email : null;
+      if (moi !== qui) vider();
+      qui = moi;
+      if (!moi) return;
+      XlndrCompte.appelAuth('GET', '/api/proches/apps').then(function (r) {
+        if (qui !== moi) return;
+        if (r.status !== 200 || !r.json) return;
+        var coche = choix.querySelector('input:checked'), avant = coche ? coche.value : ''; // l'actualisation du compte ne doit pas changer l'app déjà choisie
+        vider(); (r.json.apps || []).forEach(carte);
+        var meme = choix.querySelector('input[value="' + avant.replace(/[^a-z0-9-]/g, '') + '"]');
+        if (meme) meme.checked = true;
+        if (window.xlFiltrer) xlFiltrer();
+      }, function () {}); // hors ligne ou serveur indisponible : rien de plus ne s'affiche
+    }
     function maj(e) {
+      proches(e);
       b.textContent = e.connecte ? '👤 ' + (e.pseudo || e.email) : '👤 Se connecter';
       Array.prototype.forEach.call(document.querySelectorAll('a.app'), function (l) {
         var base = l.href.replace(/\?passe=1$/, '');
@@ -150,24 +187,16 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
   </a>
 
   <p class="soon" id="vide" role="status" hidden>Rien ici avec ces deux filtres. Essaie « Toutes ».</p>
-  <div id="beta">
-  <h2>En bêta sur invitation</h2>
-  <p class="tag" style="font-size:15px;margin-top:-6px">Un appui ouvre un mail déjà écrit : envoie-le, on te répond avec ton lien d'accès.</p>
-
-
-
-  <a data-util="utile" data-cat="lifestyle" class="app beta" href="mailto:contact@xlndrlab.online?subject=%5Bxlndr-demande%5D%20potachaz&amp;body=app%3A%20potachaz%0A%0ABonjour%20xlndr%20lab%2C%0AJe%20voudrais%20tester%20Potachaz.%0AMon%20pr%C3%A9nom%20ou%20surnom%20%3A%20%0AJ%27ai%20vu%20l%27app%20sur%20%3A%20TikTok%20/%20Instagram%20/%20ailleurs%0A%0A%28Cette%20adresse%20sert%20seulement%20%C3%A0%20m%27envoyer%20mon%20lien%20d%27acc%C3%A8s.%29">
-    <img src="img/potachaz.png" alt="" width="64" height="64">
-    <div><b>POTACHAZ</b><span>Le planificateur de potager : plan, semis et rappels.</span><em>✉ Demander un lien</em></div><i>›</i>
-  </a>
-
+  <!-- Apps réservées aux proches : la liste et les adresses viennent du serveur du compte, seulement pour un compte invité. -->
+  <div id="beta" hidden>
+    <h2>Réservé aux proches</h2>
   </div>
 
   <h2 id="retour">Faire un retour</h2>
   <form class="retour" id="f-retour" method="post" action="https://catalogue.xlndrlab.online/avis">
     <fieldset>
       <legend>Sur quelle app ?</legend>
-      <div class="choix">
+      <div class="choix" id="r-apps">
         <label><input type="radio" name="app" value="gourde-pixel" required><span><img src="img/gourde-pixel.png" alt="" width="32" height="32" loading="lazy">Gourde Pixel</span></label>
         <label><input type="radio" name="app" value="party-quest" required><span><img src="img/party-quest.png" alt="" width="32" height="32" loading="lazy">Party Quest</span></label>
         <label><input type="radio" name="app" value="bestiole-focus" required><span><img src="img/bestiole-focus.png" alt="" width="32" height="32" loading="lazy">Bestiole Focus</span></label>
@@ -177,7 +206,6 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
         <label><input type="radio" name="app" value="excuse" required><span><img src="img/excuse.png" alt="" width="32" height="32" loading="lazy">Excuse de poche</span></label>
         <label><input type="radio" name="app" value="echeancier" required><span><img src="img/echeancier.png" alt="" width="32" height="32" loading="lazy">Échéancier</span></label>
         <label><input type="radio" name="app" value="bouton" required><span><img src="img/bouton.png" alt="" width="32" height="32" loading="lazy">Bouton interdit</span></label>
-        <label><input type="radio" name="app" value="potachaz" required><span><img src="img/potachaz.png" alt="" width="32" height="32" loading="lazy">Potachaz</span></label>
       </div>
     </fieldset>
     <fieldset>
@@ -218,7 +246,7 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
   // Filtres catégorie + utilité (cumulables) : sans bibliothèque, rien n'est envoyé ni mémorisé. Sans JS, tout reste visible.
   (function () {
     var barres = [['filtres', 'data-cat'], ['utiles', 'data-util']].map(function (x) { return { el: document.getElementById(x[0]), at: x[1], v: '' }; });
-    var apps = document.querySelectorAll('a.app'), beta = document.getElementById('beta'), vide = document.getElementById('vide');
+    var beta = document.getElementById('beta'), vide = document.getElementById('vide');
     function ok(a, b) { return !b.v || (' ' + a.getAttribute(b.at) + ' ').indexOf(' ' + b.v + ' ') >= 0; }
     barres.forEach(function (b) {
       b.el.hidden = false;
@@ -226,16 +254,24 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
         var t = e.target.closest('button'); if (!t) return;
         b.v = t.getAttribute('data-f');
         Array.prototype.forEach.call(b.el.children, function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
-        Array.prototype.forEach.call(apps, function (a) { a.hidden = !barres.every(function (c) { return ok(a, c); }); });
-        beta.hidden = !beta.querySelector('a.app:not([hidden])');
-        vide.hidden = !!document.querySelector('a.app:not([hidden])');
+        window.xlFiltrer();
       });
     });
+    // Rappelée aussi quand les apps réservées arrivent ou partent.
+    window.xlFiltrer = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('a.app'), function (a) { a.hidden = !barres.every(function (c) { return ok(a, c); }); });
+      beta.hidden = !beta.querySelector('a.app:not([hidden])');
+      vide.hidden = !!document.querySelector('a.app:not([hidden])');
+    };
+    window.xlFiltrer();
   })();
   </script>
 
   <p class="soon">D'autres apps arrivent. Suis @xlndrlab pour les voir passer.</p>
-  <footer>xlndr lab · aucun pisteur, aucun cookie</footer>
+  <details style="margin:12px 0;font-size:14px"><summary>Confidentialité</summary><p>Une fois par semaine, cette page envoie à compte.xlndrlab.online (OVH, en Europe) des totaux : ouvertures (dont celle depuis l'écran d'accueil) et clics par app. Aucun identifiant, aucune adresse IP gardée ; les totaux ne s'affichent qu'à partir de 3 envois pendant la bêta. Conservation : 24 mois. Le lien « Mesure anonyme » permet de refuser.</p><p>Si tu te connectes avec ton compte xlndr lab, la page demande à compte.xlndrlab.online si tu fais partie des proches invité·es, pour afficher les apps réservées.</p></details>
+  <footer>xlndr lab · aucun pisteur, aucun cookie · <a href="#" onclick="XlndrN1.ouvrir();return false">Mesure anonyme</a></footer>
 </main>
+<script src="kit/modules/xlndr-labo.js" data-app="liens"></script>
+<script src="kit/modules/xlndr-n1.js" data-app="liens" data-map='{"a.app[href*=\"party-quest.\"]": "clics_lien.party-quest", "a.app[href*=\"gourde-pixel.\"]": "clics_lien.gourde-pixel", "a.app[href*=\"bestiole-focus.\"]": "clics_lien.bestiole-focus", "a.app[href*=\"courses.\"]": "clics_lien.courses", "a.app[href*=\"caillou\"]": "clics_lien.caillou", "a.app[href*=\"compteur\"]": "clics_lien.compteur", "a.app[href*=\"excuse\"]": "clics_lien.excuse", "a.app[href*=\"echeancier\"]": "clics_lien.echeancier", "a.app[href*=\"bouton\"]": "clics_lien.bouton", "a.app[href*=\"bingo\"]": "clics_lien.bingo", "a.app[href*=\"ou-cest\"]": "clics_lien.ou-cest"}'></script>
 </body>
 </html>
