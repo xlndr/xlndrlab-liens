@@ -26,11 +26,26 @@ h1{font-family:'Press Start 2P',monospace;font-size:22px;color:var(--yellow);tex
 a.app{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:var(--cream);border:3px solid #000;box-shadow:0 5px 0 #000;padding:12px;margin:0 0 18px}
 a.app:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
 a.app:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
-form.retour{background:var(--cream);color:var(--ink);border:3px solid #000;box-shadow:0 5px 0 #000;padding:14px;margin:0 0 18px;display:grid;gap:10px;font-size:15px}
-form.retour label{display:grid;gap:4px;font-weight:700}
-form.retour select,form.retour textarea{font:16px inherit;font-family:inherit;padding:8px;border:3px solid #000;background:#fff;color:#14203f;width:100%;box-sizing:border-box}
-form.retour button{font-family:'Press Start 2P',monospace;font-size:11px;padding:12px;min-height:44px;background:var(--yellow);border:3px solid #000;box-shadow:0 4px 0 #000;cursor:pointer}
-form.retour small{font-size:13px}
+form.retour{background:var(--cream);color:var(--ink);border:3px solid #000;border-radius:18px;box-shadow:0 5px 0 #000;padding:18px 14px;margin:0 0 18px;display:grid;gap:18px;font:15px/1.35 system-ui,sans-serif}
+form.retour fieldset{border:0;padding:0;margin:0;min-width:0}
+form.retour legend,form.retour .titre{display:block;padding:0;margin:0 0 8px;font-weight:700;font-size:16px}
+.choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choix.types{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.choix label{position:relative;display:flex;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.choix input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choix span{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 8px;background:#fff;color:#14203f;border:2px solid #c3cbdc;border-radius:12px;font-weight:600;font-size:14px;line-height:1.2}
+.choix img{width:32px;height:32px;image-rendering:pixelated;border-radius:6px;flex:none}
+.types span{flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:12px;padding:8px 2px}
+.types b{font-size:24px;font-weight:400;line-height:1}
+.choix input:checked+span{background:var(--yellow);border-color:#000;box-shadow:0 3px 0 #000}
+.choix input:focus-visible+span{outline:3px solid #2a4a8a;outline-offset:2px}
+@media (max-width:360px){.choix{gap:6px}.choix span{gap:6px;font-size:13px}.choix img{width:24px;height:24px}.types span{font-size:11px}}
+form.retour textarea{display:block;width:100%;min-height:110px;box-sizing:border-box;font:16px/1.4 system-ui,sans-serif;padding:12px;border:2px solid #c3cbdc;border-radius:12px;background:#fff;color:#14203f;resize:vertical}
+form.retour textarea:focus{border-color:#14203f;outline:3px solid var(--yellow)}
+.compte{display:block;text-align:right;font-size:12px;margin-top:4px;opacity:.75;min-height:16px}
+form.retour button{font-family:'Press Start 2P',monospace;font-size:12px;padding:14px;min-height:52px;width:100%;background:var(--yellow);color:#14203f;border:3px solid #000;border-radius:12px;box-shadow:0 4px 0 #000;cursor:pointer}
+form.retour button:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+form.retour small{font-size:13px;opacity:.85}
 a.app img{width:64px;height:64px;image-rendering:pixelated;border:3px solid #000;flex:none}
 a.app b{font-family:'Press Start 2P',monospace;font-size:13px;display:block;margin-bottom:6px}
 a.app span{font-size:16px;line-height:1.3;display:block}
@@ -64,7 +79,7 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
     // Connecté·e : les liens vers les apps emmènent la connexion (l'app passe par le Passe et revient connectée, sans code).
     var apps = ['party-quest', 'gourde-pixel', 'bestiole-focus'].map(function (a) { return 'https://' + a + '.xlndrlab.online/'; });
     // Apps réservées : affichées seulement si le serveur du compte dit que ce compte est invité.
-    var zone = document.getElementById('beta'), choix = document.querySelector('#f-retour select[name="app"]'), qui = null;
+    var zone = document.getElementById('beta'), choix = null, qui = null;
     function vider() {
       Array.prototype.forEach.call(document.querySelectorAll('[data-proche]'), function (x) { x.remove(); });
       if (window.xlFiltrer) xlFiltrer();
@@ -76,10 +91,15 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
       img.src = 'img/' + encodeURIComponent(a.slug) + '.png'; img.alt = ''; img.width = 64; img.height = 64;
       nom.textContent = a.nom; texte.textContent = a.texte; fleche.textContent = '›';
       d.appendChild(nom); d.appendChild(texte); l.appendChild(img); l.appendChild(d); l.appendChild(fleche); zone.appendChild(l);
-      var o = document.createElement('option'); o.value = a.slug; o.setAttribute('data-proche', '');
-      o.textContent = a.nom.charAt(0) + a.nom.slice(1).toLowerCase(); choix.appendChild(o);
+      // La même app devient une pastille du formulaire de retour.
+      var o = document.createElement('label'), radio = document.createElement('input'), pastille = document.createElement('span'), icone = img.cloneNode();
+      o.setAttribute('data-proche', ''); radio.type = 'radio'; radio.name = 'app'; radio.value = a.slug; radio.required = true;
+      icone.width = 32; icone.height = 32;
+      pastille.appendChild(icone); pastille.appendChild(document.createTextNode(a.nom.charAt(0) + a.nom.slice(1).toLowerCase()));
+      o.appendChild(radio); o.appendChild(pastille); choix.appendChild(o);
     }
     function proches(e) {
+      choix = document.getElementById('r-apps'); // le formulaire est plus bas dans la page
       var moi = e.connecte ? e.email : null;
       if (moi !== qui) vider();
       qui = moi;
@@ -87,9 +107,10 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
       XlndrCompte.appelAuth('GET', '/api/proches/apps').then(function (r) {
         if (qui !== moi) return;
         if (r.status !== 200 || !r.json) return;
-        var avant = choix.value; // l'actualisation du compte ne doit pas changer l'app déjà choisie pour un retour
+        var coche = choix.querySelector('input:checked'), avant = coche ? coche.value : ''; // l'actualisation du compte ne doit pas changer l'app déjà choisie
         vider(); (r.json.apps || []).forEach(carte);
-        if (choix.querySelector('option[value="' + avant.replace(/[^a-z0-9-]/g, '') + '"]')) choix.value = avant;
+        var meme = choix.querySelector('input[value="' + avant.replace(/[^a-z0-9-]/g, '') + '"]');
+        if (meme) meme.checked = true;
         if (window.xlFiltrer) xlFiltrer();
       }, function () {}); // hors ligne ou serveur indisponible : rien de plus ne s'affiche
     }
@@ -173,23 +194,34 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
 
   <h2 id="retour">Faire un retour</h2>
   <form class="retour" id="f-retour" method="post" action="https://catalogue.xlndrlab.online/avis">
-    <label>Sur quelle app ?
-      <select name="app">
-        <option value="gourde-pixel">Gourde pixel</option>
-        <option value="party-quest">Party Quest</option>
-        <option value="bestiole-focus">Bestiole focus</option>
-        <option value="courses">Courses à deux</option>
-      </select>
-    </label>
-    <label>C'est plutôt…
-      <select name="type">
-        <option value="bug">Ça bug</option>
-        <option value="gene">Ça me gêne</option>
-        <option value="idee">J'ai une idée</option>
-        <option value="adore">J'adore</option>
-      </select>
-    </label>
-    <label>Ton retour<textarea name="texte" rows="4" minlength="2" maxlength="500" required placeholder="Raconte-nous…"></textarea></label>
+    <fieldset>
+      <legend>Sur quelle app ?</legend>
+      <div class="choix" id="r-apps">
+        <label><input type="radio" name="app" value="gourde-pixel" required><span><img src="img/gourde-pixel.png" alt="" width="32" height="32" loading="lazy">Gourde Pixel</span></label>
+        <label><input type="radio" name="app" value="party-quest" required><span><img src="img/party-quest.png" alt="" width="32" height="32" loading="lazy">Party Quest</span></label>
+        <label><input type="radio" name="app" value="bestiole-focus" required><span><img src="img/bestiole-focus.png" alt="" width="32" height="32" loading="lazy">Bestiole Focus</span></label>
+        <label><input type="radio" name="app" value="courses" required><span><img src="img/courses.png" alt="" width="32" height="32" loading="lazy">Courses à deux</span></label>
+        <label><input type="radio" name="app" value="caillou" required><span><img src="img/caillou.png" alt="" width="32" height="32" loading="lazy">Caillou</span></label>
+        <label><input type="radio" name="app" value="compteur" required><span><img src="img/compteur.png" alt="" width="32" height="32" loading="lazy">Compteur</span></label>
+        <label><input type="radio" name="app" value="excuse" required><span><img src="img/excuse.png" alt="" width="32" height="32" loading="lazy">Excuse de poche</span></label>
+        <label><input type="radio" name="app" value="echeancier" required><span><img src="img/echeancier.png" alt="" width="32" height="32" loading="lazy">Échéancier</span></label>
+        <label><input type="radio" name="app" value="bouton" required><span><img src="img/bouton.png" alt="" width="32" height="32" loading="lazy">Bouton interdit</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>C'est plutôt…</legend>
+      <div class="choix types">
+        <label><input type="radio" name="type" value="bug" required><span><b aria-hidden="true">🐞</b>Ça bug</span></label>
+        <label><input type="radio" name="type" value="gene" required><span><b aria-hidden="true">😕</b>Ça me gêne</span></label>
+        <label><input type="radio" name="type" value="idee" required><span><b aria-hidden="true">💡</b>Une idée</span></label>
+        <label><input type="radio" name="type" value="adore" required><span><b aria-hidden="true">💛</b>J'adore</span></label>
+      </div>
+    </fieldset>
+    <div>
+      <label class="titre" for="r-texte">Ton retour</label>
+      <textarea id="r-texte" name="texte" rows="4" minlength="2" maxlength="500" required placeholder="Raconte-nous…"></textarea>
+      <span class="compte" id="r-compte" aria-hidden="true"></span>
+    </div>
     <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="j" id="r-j">
     <button type="submit">Envoyer mon retour</button>
@@ -198,10 +230,15 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
   <script>
   (function () {
     var quand = 0; // le jeton n'est demandé que si on commence un retour (pas d'appel au chargement), et renouvelé après 1 h
-    document.getElementById('f-retour').addEventListener('focusin', function () {
+    var f = document.getElementById('f-retour'), t = document.getElementById('r-texte'), c = document.getElementById('r-compte');
+    t.addEventListener('input', function () { c.textContent = t.value.length + ' / 500'; });
+    // pointerdown en plus de focusin : Safari (iPhone) ne donne pas le focus à un bouton radio touché.
+    function jeton() {
       if (Date.now() - quand < 3600000) return; quand = Date.now();
       fetch('https://catalogue.xlndrlab.online/avis/jeton').then(function (r) { return r.json(); }).then(function (d) { document.getElementById('r-j').value = d.j; }).catch(function () { quand = 0; });
-    });
+    }
+    f.addEventListener('focusin', jeton);
+    f.addEventListener('pointerdown', jeton);
   })();
   </script>
 
