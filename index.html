@@ -39,11 +39,13 @@ h2{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--sky);text-a
 a.app em{display:inline-block;margin-top:8px;font-style:normal;font-size:14px;background:var(--yellow);border:2px solid #000;padding:2px 8px}
 .haut{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:-14px 0 24px}
 button.theme{display:block;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Pixelify Sans',monospace;font-size:15px;min-height:44px;padding:8px 14px;background:transparent;color:var(--sky);border:2px solid var(--sky);cursor:pointer}
-.filtres{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 22px}
-.filtres button{font-family:'Pixelify Sans',monospace;font-size:15px;min-height:44px;padding:8px 14px;background:transparent;color:var(--sky);border:2px solid var(--sky);cursor:pointer}
-.filtres button[aria-pressed="true"]{background:var(--yellow);color:var(--ink);border-color:#000}
-.filtres button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-.filtres[hidden],a.app[hidden],#beta[hidden]{display:none}
+.filtres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px}
+.filtres label{display:grid;gap:4px;font-size:13px;color:var(--sky)}
+.filtres select{font:16px 'Pixelify Sans',monospace;min-height:44px;width:100%;padding:8px 10px;background:var(--cream);color:var(--ink);border:3px solid #000;border-radius:0;box-shadow:0 3px 0 #000}
+.filtres select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.nb{text-align:center;color:var(--grey);font-size:14px;margin:-12px 0 16px}
+.nb:empty{display:none}
+.filtres[hidden],.nb[hidden],a.app[hidden],#beta[hidden]{display:none}
 .soon{text-align:center;color:var(--grey);font-size:15px;margin-top:26px;line-height:1.5}
 footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
 </style>
@@ -76,18 +78,25 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
   });
   </script>
 
-  <div class="filtres" id="filtres" role="group" aria-label="Filtrer les apps" hidden>
-    <button type="button" data-f="" aria-pressed="true">Toutes</button>
-    <button type="button" data-f="jeux" aria-pressed="false">🎮 Jeux</button>
-    <button type="button" data-f="lifestyle" aria-pressed="false">🌱 Lifestyle</button>
-    <button type="button" data-f="mini" aria-pressed="false">✨ Mini-apps</button>
+  <div class="filtres" id="filtres" hidden>
+    <label>Genre
+      <select id="f-cat" aria-label="Filtrer par catégorie" data-at="data-cat">
+        <option value="">Tous les genres</option>
+        <option value="jeux">🎮 Jeux</option>
+        <option value="lifestyle">🌱 Lifestyle</option>
+        <option value="mini">✨ Mini-apps</option>
+      </select>
+    </label>
+    <label>Utilité
+      <select id="f-util" aria-label="Filtrer par utilité" data-at="data-util">
+        <option value="">Toutes</option>
+        <option value="utile">💡 Utile</option>
+        <option value="peu">🙂 Un peu</option>
+        <option value="rien">🎈 Pas vraiment</option>
+      </select>
+    </label>
   </div>
-  <div class="filtres" id="utiles" role="group" aria-label="Filtrer par utilité" hidden>
-    <button type="button" data-f="" aria-pressed="true">Toutes utilités</button>
-    <button type="button" data-f="utile" aria-pressed="false">💡 Utile</button>
-    <button type="button" data-f="peu" aria-pressed="false">🙂 Un peu</button>
-    <button type="button" data-f="rien" aria-pressed="false">🎈 Pas vraiment</button>
-  </div>
+  <p class="nb" id="nb" aria-live="polite" hidden></p>
 
   <a data-util="utile" data-cat="lifestyle" class="app" href="https://gourde-pixel.xlndrlab.online/">
     <img src="img/gourde-pixel.png" alt="" width="64" height="64">
@@ -184,22 +193,24 @@ footer{text-align:center;color:var(--grey);font-size:14px;margin-top:30px}
   </script>
 
   <script>
-  // Filtres catégorie + utilité (cumulables) : sans bibliothèque, rien n'est envoyé ni mémorisé. Sans JS, tout reste visible.
+  // Filtres genre + utilité (cumulables) : sans bibliothèque, rien n'est envoyé ni mémorisé. Sans JS, tout reste visible.
   (function () {
-    var barres = [['filtres', 'data-cat'], ['utiles', 'data-util']].map(function (x) { return { el: document.getElementById(x[0]), at: x[1], v: '' }; });
-    var apps = document.querySelectorAll('a.app'), beta = document.getElementById('beta'), vide = document.getElementById('vide');
-    function ok(a, b) { return !b.v || (' ' + a.getAttribute(b.at) + ' ').indexOf(' ' + b.v + ' ') >= 0; }
-    barres.forEach(function (b) {
-      b.el.hidden = false;
-      b.el.addEventListener('click', function (e) {
-        var t = e.target.closest('button'); if (!t) return;
-        b.v = t.getAttribute('data-f');
-        Array.prototype.forEach.call(b.el.children, function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
-        Array.prototype.forEach.call(apps, function (a) { a.hidden = !barres.every(function (c) { return ok(a, c); }); });
-        beta.hidden = !beta.querySelector('a.app:not([hidden])');
-        vide.hidden = !!document.querySelector('a.app:not([hidden])');
+    var bar = document.getElementById('filtres'), nb = document.getElementById('nb'), vide = document.getElementById('vide'), beta = document.getElementById('beta');
+    var sels = bar.querySelectorAll('select'), apps = document.querySelectorAll('a.app');
+    function ok(a, s) { return !s.value || (' ' + a.getAttribute(s.getAttribute('data-at')) + ' ').indexOf(' ' + s.value + ' ') >= 0; }
+    function maj() {
+      var n = 0;
+      Array.prototype.forEach.call(apps, function (a) {
+        a.hidden = !Array.prototype.every.call(sels, function (s) { return ok(a, s); });
+        if (!a.hidden) n++;
       });
-    });
+      beta.hidden = !beta.querySelector('a.app:not([hidden])');
+      vide.hidden = n > 0;
+      var filtre = sels[0].value || sels[1].value;
+      nb.hidden = !filtre; nb.textContent = filtre ? n + ' app' + (n > 1 ? 's' : '') + ' sur ' + apps.length : '';
+    }
+    bar.hidden = false;
+    bar.addEventListener('change', maj);
   })();
   </script>
 
